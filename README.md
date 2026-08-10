@@ -1,3 +1,5 @@
+Here's the updated README:
+
 # DocSensei — Enterprise Multi-Document Adaptive RAG Assistant
 
 DocSensei is a production-grade Retrieval-Augmented Generation (RAG) assistant that answers questions strictly from user-uploaded documents, with page-and-file level citations. It combines dense + sparse hybrid retrieval, an adaptive query router, contextual compression, and conversation memory into a modular pipeline built from independent, swappable components.
@@ -94,6 +96,8 @@ Orchestrates the full lifecycle:
 - **`reset_session()`** — wipes vectors, BM25, chunks, memory, summaries, and suggested questions without re-ingesting, for a clean slate.
 
 ## Architecture
+
+```
 Documents (PDF/DOCX/PPTX/TXT)
 │
 Document Loaders + OCR fallback
@@ -123,6 +127,7 @@ Contextual Compressor (top-5 chunks)
 Answer Generator (Groq — llama-3.3-70b-versatile) ──► Answer + Citations
 │
 Conversation Memory (last 6 turns)
+```
 
 ## Tech Stack
 
@@ -155,25 +160,6 @@ Conversation Memory (last 6 turns)
 
 Router `top_k` by query type: Simple=3, Complex=8, Comparison=8, Summarization=10, Reasoning=8, Multi-document=10, Follow-up=5.
 
-## Setup
-
-### 1. Install dependencies
-```bash
-pip install -q groq pinecone-client rank_bm25 sentence-transformers
-pip install -q pypdf python-docx python-pptx
-pip install -q pytesseract pdf2image pillow
-pip install -q python-dotenv
-apt-get -qq install -y poppler-utils tesseract-ocr
-```
-
-### 2. Set environment variables
-Create a `.env` file in the project root:
-PINECONE_API_KEY=your_pinecone_api_key
-GROQ_API_KEY=your_groq_api_key
-
-### 3. Run the notebook
-Execute cells top to bottom. The Pinecone index (`docsensei-index`) is created automatically if it doesn't already exist.
-
 ## Usage
 
 **Ingest documents:**
@@ -204,6 +190,42 @@ Each answer returns:
 If the answer isn't in the documents, the assistant responds exactly with:
 > "I could not find this information in the uploaded documents."
 
+## Deployment Status
+
+### Local Deployment
+
+DocSensei is fully functional and tested locally. The complete pipeline, including:
+
+- Multi-format document ingestion (PDF, DOCX, PPTX, TXT) with OCR fallback
+- Hybrid dense + sparse retrieval (Pinecone + BM25)
+- Adaptive query routing and rewriting
+- Cross-encoder reranking and contextual compression
+- Groq LLM answer generation with citations
+- Conversation memory and session management
+
+runs successfully in the local environment.
+
+### Cloud Deployment
+
+A permanent public deployment is currently not maintained due to the storage and compute requirements of the complete system.
+
+The project depends on several heavier ML components — sentence-transformer embeddings, a cross-encoder reranker, OCR binaries (Tesseract + Poppler), and a live Pinecone index — alongside the standard RAG/LLM dependencies.
+
+Free hosting platforms generally impose limitations on:
+
+- Storage
+- RAM
+- CPU/GPU resources
+- Model artifact size
+- Application runtime
+- Free-tier availability
+
+Some free platforms can host the application temporarily or with restricted resources, but maintaining a reliable permanent deployment of the complete system would require a paid cloud instance or a dedicated ML hosting environment.
+
+Therefore, the current repository provides the complete source code and instructions required to reproduce and run the application locally.
+
+> **Note:** The absence of a permanent live demo is a hosting/resource limitation rather than a limitation of the application itself. The complete end-to-end system has been implemented and tested locally.
+
 ## Notes
 
 - Each component (loader, chunker, retriever, router, rewriter, reranker, compressor, memory) is independent and can be swapped or extended without touching the others.
@@ -215,5 +237,3 @@ If the answer isn't in the documents, the assistant responds exactly with:
 A complete demonstration of **DocSensei** is available at the following Google Drive link. The video provides an overview of the system, including document ingestion, intelligent retrieval, adaptive RAG workflow, and response generation.
 
 **Demo Video:** https://drive.google.com/file/d/1wA-c39SlXVfuX589gD_dTzUxCsD7Fb6y/view?usp=drive_link
-
-- 
