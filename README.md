@@ -1,4 +1,4 @@
-Here's the updated README:
+
 
 # DocSensei — Enterprise Multi-Document Adaptive RAG Assistant
 
